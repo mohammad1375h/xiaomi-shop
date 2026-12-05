@@ -153,8 +153,8 @@ export async function onRequestPost({ request, env }) {
     const result = await env.DB.prepare(`
       INSERT INTO orders
       (customer_name, phone, address, description,
-       items, total_price, status)
-      VALUES (?, ?, ?, ?, ?, ?, 'pending')
+       items, total_price, status, payment_status)
+      VALUES (?, ?, ?, ?, ?, ?, 'pending', 'unpaid')
     `).bind(
       customerName,
       phone,
@@ -174,6 +174,76 @@ export async function onRequestPost({ request, env }) {
     return json({
       success: false,
       error: "خطا در ثبت سفارش"
+    }, 500);
+  }
+}
+
+// ثبت نتیجه پرداخت آزمایشی مشتری
+export async function onRequestPatch({ request, env }) {
+  try {
+    const data = await request.json();
+
+    const id = Number(data.order_id);
+    const phone = String(data.phone || "").trim();
+    const paymentStatus = String(data.payment_status || "");
+
+    if (!Number.isInteger(id) || id <= 0 ||
+        !phone || phone.length > 30 ||
+        !["paid", "failed"].includes(paymentStatus)) {
+      return json({
+        success: false,
+        error: "اطلاعات پرداخت معتبر نیست"
+      }, 400);
+    }
+
+    const order = await env.DB.prepare(`
+      SELECT id, phone, payment_status
+      FROM orders
+      WHERE id = ?
+    `).bind(id).first();
+
+    if (!order || order.phone !== phone) {
+      return json({
+        success: false,
+        error: "سفارش یا شماره موبایل صحیح نیست"
+      }, 404);
+    }
+
+    if (order.payment_status === "paid") {
+      return json({
+        success: false,
+        error: "این سفارش قبلاً پرداخت شده است"
+      }, 400);
+    }
+
+    const result = await env.DB.prepare(`
+      UPDATE orders
+      SET payment_status = ?
+      WHERE id = ?
+      AND phone = ?
+      AND payment_status IN ('unpaid', 'failed')
+    `).bind(paymentStatus, id, phone).run();
+
+    if (!result.meta.changes) {
+      return json({
+        success: false,
+        error: "ثبت نتیجه پرداخت انجام نشد"
+      }, 400);
+    }
+
+    return json({
+      success: true,
+      order_id: id,
+      payment_status: paymentStatus,
+      message: paymentStatus === "paid"
+        ? "پرداخت آزمایشی موفق ثبت شد"
+        : "پرداخت آزمایشی ناموفق ثبت شد"
+    });
+
+  } catch (error) {
+    return json({
+      success: false,
+      error: "خطا در ثبت نتیجه پرداخت"
     }, 500);
   }
 }
@@ -240,4 +310,3 @@ export async function onRequestPut({ request, env }) {
     }, 500);
   }
 }
-
