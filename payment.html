@@ -61,6 +61,15 @@ h2{text-align:center;font-size:21px}
  line-height:2;
  color:#555;
 }
+input{
+ width:100%;
+ padding:14px;
+ border:1px solid #ddd;
+ border-radius:9px;
+ margin:10px 0 15px;
+ font-size:15px;
+}
+label{font-size:13px;font-weight:bold}
 button{
  width:100%;
  border:0;
@@ -71,6 +80,7 @@ button{
  font-weight:bold;
  cursor:pointer;
 }
+button:disabled{opacity:.5;cursor:not-allowed}
 .success{background:#16864b;color:white}
 .failed{background:#e8e8e8;color:#333}
 #result{
@@ -108,15 +118,25 @@ footer{
   </div>
 
   <div class="info">
-   <div>شماره سفارش: <b id="orderId">---</b></div>
-   <div>روش پرداخت: درگاه آزمایشی ZINO TECH</div>
+   شماره سفارش: <b id="orderId">---</b>
   </div>
 
-  <button class="success" onclick="pay(true)">
+  <label for="phone">شماره موبایل ثبت‌شده هنگام خرید</label>
+  <input
+   id="phone"
+   type="tel"
+   inputmode="tel"
+   maxlength="30"
+   placeholder="مثلاً 09123456789"
+  >
+
+  <button class="success" id="successBtn"
+   onclick="pay('paid')">
    پرداخت آزمایشی موفق
   </button>
 
-  <button class="failed" onclick="pay(false)">
+  <button class="failed" id="failedBtn"
+   onclick="pay('failed')">
    شبیه‌سازی پرداخت ناموفق
   </button>
 
@@ -140,24 +160,79 @@ document.getElementById("orderId").textContent =
 document.getElementById("amount").textContent =
  amount.toLocaleString("fa-IR") + " تومان";
 
-function pay(success){
+async function pay(paymentStatus){
+
+ const phone = document.getElementById("phone").value.trim();
+ const result = document.getElementById("result");
+ const successBtn = document.getElementById("successBtn");
+ const failedBtn = document.getElementById("failedBtn");
+
+ if(!orderId || !/^\d+$/.test(orderId)){
+  showMessage("شماره سفارش معتبر نیست", false);
+  return;
+ }
+
+ if(!phone){
+  showMessage("لطفاً شماره موبایل خود را وارد کنید", false);
+  return;
+ }
+
+ successBtn.disabled = true;
+ failedBtn.disabled = true;
+
+ showMessage("در حال ثبت نتیجه پرداخت...", true);
+
+ try{
+  const response = await fetch("/api/orders", {
+   method:"PATCH",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    order_id:Number(orderId),
+    phone:phone,
+    payment_status:paymentStatus
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok || !data.success){
+   throw new Error(data.error || "ثبت پرداخت انجام نشد");
+  }
+
+  if(paymentStatus === "paid"){
+   showMessage(
+    "✓ پرداخت آزمایشی موفق ثبت شد<br>" +
+    "شماره سفارش: " + orderId +
+    "<br>وضعیت پرداخت: پرداخت‌شده" +
+    "<br><small>این پرداخت واقعی نیست.</small>",
+    true
+   );
+  }else{
+   showMessage(
+    "✕ پرداخت آزمایشی ناموفق ثبت شد<br>" +
+    "وضعیت پرداخت: پرداخت‌نشده",
+    false
+   );
+  }
+
+  result.innerHTML +=
+   '<br><a href="/track-order?order_id=' +
+   encodeURIComponent(orderId) +
+   '">پیگیری سفارش</a>';
+
+ }catch(error){
+  showMessage(error.message, false);
+  successBtn.disabled = false;
+  failedBtn.disabled = false;
+ }
+}
+
+function showMessage(message, success){
  const result = document.getElementById("result");
  result.style.display = "block";
-
- if(success){
-  result.style.background = "#e5f7ec";
-  result.style.color = "#14763c";
-  result.innerHTML =
-   "✓ پرداخت آزمایشی موفق بود<br>" +
-   "شماره سفارش: " + (orderId || "---") +
-   "<br><small>این پرداخت واقعی نیست.</small>";
- }else{
-  result.style.background = "#fdeaea";
-  result.style.color = "#b3261e";
-  result.innerHTML =
-   "✕ پرداخت آزمایشی ناموفق بود<br>" +
-   "<small>هیچ مبلغی دریافت نشده است.</small>";
- }
+ result.style.background = success ? "#e5f7ec" : "#fdeaea";
+ result.style.color = success ? "#14763c" : "#b3261e";
+ result.innerHTML = message;
 }
 </script>
 
