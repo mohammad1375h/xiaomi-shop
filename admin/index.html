@@ -133,9 +133,7 @@ form.addEventListener("submit", async function(event) {
       throw new Error("نشست ورود تأیید نشد");
     }
 
-    message.style.color = "#55d88a";
-    message.textContent = "ورود موفق بود! سیستم مدیریت آماده اتصال است.";
-    password.value = "";
+   location.replace("/admin/dashboard.html");
 
   } catch (error) {
     message.style.color = "#ff7777";
