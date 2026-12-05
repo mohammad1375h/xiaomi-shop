@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>درگاه پرداخت | ZINO TECH</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:#f2f3f5;
+ color:#222;
+}
+header{
+ background:#151515;
+ color:white;
+ padding:20px;
+ text-align:center;
+ font-size:22px;
+ font-weight:bold;
+}
+.container{
+ max-width:440px;
+ margin:35px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ border-radius:16px;
+ padding:25px;
+ box-shadow:0 5px 25px #00000012;
+}
+.demo{
+ background:#fff3dc;
+ color:#9a6100;
+ padding:12px;
+ border-radius:9px;
+ text-align:center;
+ font-size:13px;
+ margin-bottom:20px;
+}
+h2{text-align:center;font-size:21px}
+.amount{
+ background:#f5f5f5;
+ border-radius:12px;
+ padding:20px;
+ text-align:center;
+ margin:20px 0;
+}
+.amount small{color:#777}
+.amount strong{
+ display:block;
+ font-size:25px;
+ margin-top:10px;
+ color:#e87520;
+}
+.info{
+ font-size:13px;
+ line-height:2;
+ color:#555;
+}
+button{
+ width:100%;
+ border:0;
+ border-radius:9px;
+ padding:15px;
+ margin-top:12px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.success{background:#16864b;color:white}
+.failed{background:#e8e8e8;color:#333}
+#result{
+ display:none;
+ margin-top:20px;
+ padding:15px;
+ border-radius:10px;
+ text-align:center;
+ line-height:2;
+}
+footer{
+ text-align:center;
+ color:#888;
+ font-size:12px;
+ margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<header>ZINO TECH</header>
+
+<div class="container">
+ <div class="card">
+
+  <div class="demo">
+   ⚠️ درگاه پرداخت آزمایشی ـ پرداخت واقعی نیست
+  </div>
+
+  <h2>پرداخت سفارش</h2>
+
+  <div class="amount">
+   <small>مبلغ قابل پرداخت</small>
+   <strong id="amount">در حال دریافت...</strong>
+  </div>
+
+  <div class="info">
+   <div>شماره سفارش: <b id="orderId">---</b></div>
+   <div>روش پرداخت: درگاه آزمایشی ZINO TECH</div>
+  </div>
+
+  <button class="success" onclick="pay(true)">
+   پرداخت آزمایشی موفق
+  </button>
+
+  <button class="failed" onclick="pay(false)">
+   شبیه‌سازی پرداخت ناموفق
+  </button>
+
+  <div id="result"></div>
+
+ </div>
+
+ <footer>
+  ZINO TECH | محیط شبیه‌سازی پرداخت
+ </footer>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const orderId = params.get("order_id");
+const amount = Number(params.get("amount")) || 0;
+
+document.getElementById("orderId").textContent =
+ orderId || "نامشخص";
+
+document.getElementById("amount").textContent =
+ amount.toLocaleString("fa-IR") + " تومان";
+
+function pay(success){
+ const result = document.getElementById("result");
+ result.style.display = "block";
+
+ if(success){
+  result.style.background = "#e5f7ec";
+  result.style.color = "#14763c";
+  result.innerHTML =
+   "✓ پرداخت آزمایشی موفق بود<br>" +
+   "شماره سفارش: " + (orderId || "---") +
+   "<br><small>این پرداخت واقعی نیست.</small>";
+ }else{
+  result.style.background = "#fdeaea";
+  result.style.color = "#b3261e";
+  result.innerHTML =
+   "✕ پرداخت آزمایشی ناموفق بود<br>" +
+   "<small>هیچ مبلغی دریافت نشده است.</small>";
+ }
+}
+</script>
+
+</body>
+</html>
