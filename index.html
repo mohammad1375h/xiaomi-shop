@@ -633,33 +633,26 @@ document.getElementById("checkoutForm").addEventListener("submit",async event=>{
 
   const orderNumber=result.order_id??result.id??"";
 
+  // محاسبه مبلغ سفارش پیش از خالی کردن سبد خرید
+  const orderTotal=cart.reduce((sum,item)=>{
+   const product=products.find(p=>Number(p.id)===Number(item.id));
+   return sum+(Number(product?.price||0)*Number(item.qty||0));
+  },0);
+
+  if(!orderNumber){
+   throw new Error("سفارش ثبت شد، اما شماره سفارش از سرور دریافت نشد. با پشتیبانی تماس بگیرید.");
+  }
+
   cart=[];
   saveCart();
   renderCart();
 
-  const checkoutArea=document.getElementById("checkoutArea");
-  const checkoutForm=document.getElementById("checkoutForm");
+  // انتقال به صفحه پرداخت آزمایشی
+  const paymentUrl="/payment.html?order_id="+
+   encodeURIComponent(orderNumber)+
+   "&amount="+encodeURIComponent(orderTotal);
 
-  checkoutArea.classList.add("show");
-  checkoutForm.reset();
-  checkoutForm.style.display="none";
-
-  const successText=orderNumber
-   ?`سفارش شما با شماره ${orderNumber} با موفقیت ثبت شد.`
-   :"سفارش شما با موفقیت ثبت شد.";
-
-  showCheckoutMessage(successText,"success");
-
-  const trackingLink=document.createElement("a");
-  trackingLink.href="/track-order?order_id="+encodeURIComponent(orderNumber);
-  trackingLink.className="track-order-btn";
-  trackingLink.textContent="پیگیری سفارش";
-
-  const messageBox=document.getElementById("checkoutMessage");
-  messageBox.appendChild(document.createElement("br"));
-  messageBox.appendChild(trackingLink);
-
-  document.getElementById("cartActions").style.display="none";
+  window.location.href=paymentUrl;
 
  }catch(error){
   console.error(error);
