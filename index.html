@@ -10,85 +10,173 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f5f5;color:#222}
 a{text-decoration:none;color:inherit}
-header{background:#151515;color:white;padding:15px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+button,input,textarea{font-family:inherit}
+
+header{
+ background:#151515;color:white;padding:15px 6%;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:18px;flex-wrap:wrap
+}
 .logo{font-size:27px;font-weight:bold;color:#ff6900}
 .logo span{color:white}
 nav{display:flex;gap:22px;flex-wrap:wrap}
 nav a{font-size:14px}
 nav a:hover{color:#ff6900}
-.cart{background:#ff6900;padding:11px 17px;border-radius:9px;font-weight:bold;cursor:pointer;border:0;color:white;font-family:inherit}
-.hero{width:90%;max-width:1250px;margin:28px auto;min-height:320px;border-radius:20px;background:linear-gradient(110deg,#171717,#292929 65%,#73320e);color:white;display:flex;align-items:center;justify-content:space-between;padding:45px}
+.cart{
+ background:#ff6900;padding:11px 17px;border-radius:9px;
+ font-weight:bold;cursor:pointer;border:0;color:white
+}
+
+.hero{
+ width:90%;max-width:1250px;margin:28px auto;min-height:320px;
+ border-radius:20px;background:linear-gradient(110deg,#171717,#292929 65%,#73320e);
+ color:white;display:flex;align-items:center;justify-content:space-between;
+ padding:45px
+}
 .hero h1{font-size:38px;line-height:1.6}
 .hero h1 span{color:#ff6900}
 .hero p{line-height:2;color:#ddd}
 .hero-icon{font-size:120px}
-.cta{display:inline-block;background:#ff6900;color:white;padding:14px 25px;border-radius:9px;margin-top:12px}
+.cta{
+ display:inline-block;background:#ff6900;color:white;
+ padding:14px 25px;border-radius:9px;margin-top:12px
+}
+
 .section{width:90%;max-width:1250px;margin:40px auto}
-.section-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.section-title{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:15px
+}
 .section-title h2{font-size:24px}
 .section-title h2 span{color:#ff6900}
-.search{padding:12px 15px;border:1px solid #ddd;border-radius:9px;width:250px;max-width:100%;font-family:inherit}
+.search{
+ padding:12px 15px;border:1px solid #ddd;border-radius:9px;
+ width:250px;max-width:100%
+}
+
 .categories{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
-.cat{padding:12px 19px;border:1px solid #ddd;border-radius:9px;background:white;cursor:pointer;font-family:inherit}
+.cat{
+ padding:12px 19px;border:1px solid #ddd;border-radius:9px;
+ background:white;cursor:pointer
+}
 .cat.active,.cat:hover{background:#ff6900;color:white;border-color:#ff6900}
+
 .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.product{background:white;border-radius:15px;padding:16px;box-shadow:0 3px 15px #0000000b;transition:.2s;display:flex;flex-direction:column}
+.product{
+ background:white;border-radius:15px;padding:16px;
+ box-shadow:0 3px 15px #0000000b;transition:.2s;
+ display:flex;flex-direction:column
+}
 .product:hover{transform:translateY(-4px)}
-.product-image{height:220px;background:#fafafa;border-radius:11px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#aaa;font-size:65px}
+.product-image{
+ height:220px;background:#fafafa;border-radius:11px;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;color:#aaa;font-size:65px
+}
 .product img{width:100%;height:100%;object-fit:contain}
 .product h3{font-size:16px;line-height:1.9;min-height:58px;margin:15px 0 8px}
 .description{font-size:13px;line-height:1.9;color:#777;margin-bottom:8px}
 .colors{font-size:13px;color:#777;margin-bottom:10px}
 .stock{font-size:12px;color:#388e3c;margin-bottom:10px}
 .price{color:#ed6500;font-size:19px;font-weight:bold;margin:8px 0 14px}
-.product button{margin-top:auto;width:100%;padding:13px;border:0;background:#191919;color:white;border-radius:9px;cursor:pointer;font-family:inherit;font-size:14px}
+.product button{
+ margin-top:auto;width:100%;padding:13px;border:0;
+ background:#191919;color:white;border-radius:9px;
+ cursor:pointer;font-size:14px
+}
 .product button:hover{background:#ff6900}
 .product button:disabled{background:#999;cursor:not-allowed}
+
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .feature{background:white;padding:25px;border-radius:13px;text-align:center;line-height:2}
 .feature-icon{font-size:30px}
-footer{background:#171717;color:#ddd;text-align:center;padding:30px 15px;line-height:2.2;margin-top:55px}
+
+footer{
+ background:#171717;color:#ddd;text-align:center;
+ padding:30px 15px;line-height:2.2;margin-top:55px
+}
 footer strong{color:#ff6900}
 footer a{color:#ff7900;font-weight:bold}
 .empty{grid-column:1/-1;text-align:center;padding:30px;background:white;border-radius:12px;line-height:2}
 
-/* پنجره سبد خرید */
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1000;align-items:center;justify-content:center;padding:15px}
+/* سبد خرید */
+.modal{
+ display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);
+ z-index:1000;align-items:center;justify-content:center;padding:15px
+}
 .modal.show{display:flex}
-.modal-box{background:white;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:15px;padding:22px}
-.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:15px}
+.modal-box{
+ background:white;width:100%;max-width:650px;max-height:90vh;
+ overflow:auto;border-radius:15px;padding:22px
+}
+.modal-header{
+ display:flex;justify-content:space-between;align-items:center;
+ border-bottom:1px solid #eee;padding-bottom:15px
+}
 .modal-header h2{margin:0;font-size:21px}
-.close-btn{border:0;background:#eee;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:20px}
-.cart-item{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #eee}
-.cart-item img{width:75px;height:75px;object-fit:contain;background:#fafafa;border-radius:9px}
+.close-btn{
+ border:0;background:#eee;border-radius:8px;
+ padding:8px 13px;cursor:pointer;font-size:20px
+}
+.cart-item{
+ display:flex;align-items:center;gap:12px;
+ padding:15px 0;border-bottom:1px solid #eee
+}
+.cart-item img{
+ width:75px;height:75px;object-fit:contain;
+ background:#fafafa;border-radius:9px
+}
 .cart-info{flex:1;min-width:0}
 .cart-info h3{font-size:14px;line-height:1.8;margin:0 0 7px}
 .cart-price{color:#e96500;font-size:13px}
 .quantity{display:flex;align-items:center;gap:9px;margin-top:10px}
-.quantity button{border:0;background:#eee;padding:6px 11px;border-radius:6px;cursor:pointer;font-size:17px}
-.remove-btn{border:0;background:#ffe6e6;color:#c00;padding:8px 10px;border-radius:7px;cursor:pointer}
-.total{display:flex;justify-content:space-between;font-weight:bold;font-size:18px;padding:20px 0}
+.quantity button{
+ border:0;background:#eee;padding:6px 11px;
+ border-radius:6px;cursor:pointer;font-size:17px
+}
+.remove-btn{
+ border:0;background:#ffe6e6;color:#c00;
+ padding:8px 10px;border-radius:7px;cursor:pointer
+}
+.total{
+ display:flex;justify-content:space-between;font-weight:bold;
+ font-size:18px;padding:20px 0
+}
 .total span:last-child{color:#e96500}
 .cart-actions{display:flex;gap:10px;flex-wrap:wrap}
-.clear-cart,.continue-btn,.checkout-btn,.submit-order,.back-cart{border:0;padding:12px 16px;border-radius:8px;cursor:pointer;font-family:inherit}
+.clear-cart,.continue-btn,.checkout-btn,.submit-order,.back-cart{
+ border:0;padding:12px 16px;border-radius:8px;cursor:pointer
+}
 .clear-cart{background:#eee}
 .continue-btn{background:#333;color:white}
 .checkout-btn,.submit-order{background:#ff6900;color:white}
 .checkout-btn:disabled,.submit-order:disabled{background:#aaa;cursor:not-allowed}
-.checkout-area{display:none;margin-top:22px;padding-top:18px;border-top:1px solid #eee}
+
+.checkout-area{
+ display:none;margin-top:22px;padding-top:18px;border-top:1px solid #eee
+}
 .checkout-area.show{display:block}
 .checkout-area h3{margin-top:0}
 .checkout-field{margin:13px 0}
 .checkout-field label{display:block;font-size:13px;margin-bottom:7px;font-weight:bold}
-.checkout-field input,.checkout-field textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:14px}
+.checkout-field input,.checkout-field textarea{
+ width:100%;padding:12px;border:1px solid #ddd;
+ border-radius:8px;font-size:14px
+}
 .checkout-field textarea{min-height:85px;resize:vertical}
 .checkout-actions{display:flex;gap:10px;flex-wrap:wrap}
 .back-cart{background:#eee}
-.checkout-message{display:none;margin-top:14px;padding:12px;border-radius:8px;line-height:1.9;font-size:13px}
+.checkout-message{
+ display:none;margin-top:14px;padding:12px;
+ border-radius:8px;line-height:1.9;font-size:13px
+}
 .checkout-message.show{display:block}
 .checkout-message.error{background:#ffe8e8;color:#a40000}
 .checkout-message.success{background:#e8f7ec;color:#17652c}
-.track-order-btn{display:inline-block;margin-top:12px;padding:11px 18px;background:#17652c;color:white;border-radius:8px;font-weight:bold}
+.track-order-btn{
+ display:inline-block;margin-top:12px;padding:11px 18px;
+ background:#17652c;color:white;border-radius:8px;font-weight:bold
+}
 .track-order-btn:hover{background:#104b20}
 
 @media(max-width:850px){
@@ -188,7 +276,6 @@ footer a{color:#ff7900;font-weight:bold}
  تمامی حقوق محفوظ است.
 </footer>
 
-<!-- پنجره سبد خرید و ثبت سفارش -->
 <div class="modal" id="cartModal" onclick="modalBackgroundClick(event)">
  <div class="modal-box">
   <div class="modal-header">
@@ -248,7 +335,6 @@ footer a{color:#ff7900;font-weight:bold}
 let products=[];
 let activeCategory="all";
 
-/* خواندن سبد خرید ذخیره‌شده */
 function loadSavedCart(){
  try{
   const saved=JSON.parse(localStorage.getItem("zinoCart")||"[]");
@@ -260,7 +346,6 @@ function loadSavedCart(){
    }
    return {id:Number(item),qty:1};
   }).filter(item=>Number.isFinite(item.id));
-
  }catch(e){
   return [];
  }
@@ -279,15 +364,10 @@ function formatPrice(n){
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[char]));
 }
 
-/* دریافت محصولات */
 async function loadProducts(){
  const productList=document.getElementById("productList");
  productList.innerHTML='<div class="empty">در حال دریافت محصولات...</div>';
@@ -312,7 +392,6 @@ async function loadProducts(){
  }
 }
 
-/* نمایش محصولات */
 function renderProducts(){
  const q=document.getElementById("search").value.trim().toLowerCase();
 
@@ -352,7 +431,6 @@ function filterProducts(cat,btn){
  renderProducts();
 }
 
-/* افزودن به سبد خرید */
 function addCart(id){
  const product=products.find(p=>Number(p.id)===Number(id));
  if(!product){alert("محصول پیدا نشد.");return;}
@@ -379,7 +457,6 @@ function updateCart(){
  document.getElementById("cartCount").textContent=count.toLocaleString("fa-IR");
 }
 
-/* نمایش سبد خرید */
 function renderCart(){
  const container=document.getElementById("cartItems");
  let total=0;
@@ -434,7 +511,6 @@ function renderCart(){
  document.getElementById("cartTotal").textContent=formatPrice(total);
 }
 
-/* تغییر تعداد */
 function changeQty(id,change){
  const item=cart.find(i=>i.id===id);
  const product=products.find(p=>Number(p.id)===id);
@@ -474,13 +550,8 @@ function clearCart(){
  hideCheckout();
 }
 
-/* باز و بسته کردن پنجره */
 function openCart(){
  renderCart();
-
- document.getElementById("checkoutMessage").className="checkout-message";
- document.getElementById("checkoutMessage").textContent="";
-
  document.getElementById("cartModal").classList.add("show");
 }
 
@@ -492,17 +563,18 @@ function modalBackgroundClick(event){
  if(event.target.id==="cartModal")closeCart();
 }
 
-/* نمایش فرم ثبت سفارش */
 function showCheckout(){
  if(!cart.length){
   alert("سبد خرید شما خالی است.");
   return;
  }
 
+ document.getElementById("checkoutForm").style.display="block";
  document.getElementById("checkoutArea").classList.add("show");
 
- document.getElementById("checkoutMessage").className="checkout-message";
- document.getElementById("checkoutMessage").textContent="";
+ const message=document.getElementById("checkoutMessage");
+ message.className="checkout-message";
+ message.textContent="";
 
  document.getElementById("checkoutArea").scrollIntoView({
   behavior:"smooth",
@@ -520,7 +592,7 @@ function showCheckoutMessage(message,type){
  box.className="checkout-message show "+type;
 }
 
-/* ارسال سفارش به سرور */
+/* ثبت سفارش */
 document.getElementById("checkoutForm").addEventListener("submit",async event=>{
  event.preventDefault();
 
@@ -565,8 +637,12 @@ document.getElementById("checkoutForm").addEventListener("submit",async event=>{
   saveCart();
   renderCart();
 
-  document.getElementById("checkoutArea").classList.remove("show");
-  document.getElementById("checkoutForm").reset();
+  const checkoutArea=document.getElementById("checkoutArea");
+  const checkoutForm=document.getElementById("checkoutForm");
+
+  checkoutArea.classList.add("show");
+  checkoutForm.reset();
+  checkoutForm.style.display="none";
 
   const successText=orderNumber
    ?`سفارش شما با شماره ${orderNumber} با موفقیت ثبت شد.`
@@ -574,9 +650,8 @@ document.getElementById("checkoutForm").addEventListener("submit",async event=>{
 
   showCheckoutMessage(successText,"success");
 
-  /* دکمه رفتن به صفحه پیگیری سفارش */
   const trackingLink=document.createElement("a");
-  trackingLink.href="/track-order";
+  trackingLink.href="/track-order?order_id="+encodeURIComponent(orderNumber);
   trackingLink.className="track-order-btn";
   trackingLink.textContent="پیگیری سفارش";
 
