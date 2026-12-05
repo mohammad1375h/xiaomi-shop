@@ -209,6 +209,129 @@ footer a{color:#ff7900;font-weight:bold}
  .remove-btn{font-size:11px;padding:7px}
  .modal-box{padding:15px}
 }
+ 
+/* پاسخگوی آنلاین ZINO TECH */
+.chat-launcher{
+ position:fixed;
+ bottom:22px;
+ right:22px;
+ width:62px;
+ height:62px;
+ border:0;
+ border-radius:50%;
+ background:#ff6900;
+ color:white;
+ font-size:28px;
+ cursor:pointer;
+ z-index:2000;
+ box-shadow:0 5px 20px #0004;
+}
+.chat-launcher:hover{background:#e85d00}
+
+.chat-widget{
+ display:none;
+ position:fixed;
+ bottom:95px;
+ right:22px;
+ width:340px;
+ max-width:calc(100% - 30px);
+ height:470px;
+ max-height:70vh;
+ background:white;
+ border-radius:16px;
+ box-shadow:0 8px 35px #0003;
+ z-index:2000;
+ overflow:hidden;
+ flex-direction:column;
+}
+.chat-widget.open{display:flex}
+
+.chat-header{
+ background:#171717;
+ color:white;
+ padding:16px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.chat-header strong{color:#ff6900;font-size:16px}
+.chat-header small{display:block;color:#bdbdbd;margin-top:5px}
+.chat-close{
+ background:#333;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:6px 11px;
+ cursor:pointer;
+ font-size:18px;
+}
+
+.chat-body{
+ flex:1;
+ overflow-y:auto;
+ padding:14px;
+ background:#f5f5f5;
+}
+.chat-message{
+ padding:11px 13px;
+ border-radius:12px;
+ margin-bottom:12px;
+ font-size:13px;
+ line-height:2;
+ max-width:90%;
+ white-space:pre-line;
+}
+.bot-message{background:white;color:#222;border:1px solid #eee}
+.user-message{
+ background:#ff6900;
+ color:white;
+ margin-right:auto;
+}
+.chat-options{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin-bottom:12px;
+}
+.chat-option{
+ background:white;
+ border:1px solid #ff6900;
+ color:#b94d00;
+ padding:8px 10px;
+ border-radius:20px;
+ cursor:pointer;
+ font-size:12px;
+}
+.chat-option:hover{background:#ff6900;color:white}
+
+.chat-input-area{
+ display:flex;
+ gap:7px;
+ padding:10px;
+ border-top:1px solid #eee;
+}
+.chat-input-area input{
+ flex:1;
+ min-width:0;
+ border:1px solid #ddd;
+ border-radius:9px;
+ padding:11px;
+ outline:none;
+}
+.chat-input-area button{
+ border:0;
+ border-radius:9px;
+ padding:10px 14px;
+ background:#ff6900;
+ color:white;
+ cursor:pointer;
+}
+
+@media(max-width:500px){
+ .chat-widget{right:15px;bottom:85px;width:calc(100% - 30px)}
+ .chat-launcher{right:15px;bottom:15px}
+}
+
 </style>
 </head>
 
@@ -367,6 +490,43 @@ footer a{color:#ff7900;font-weight:bold}
 </footer>
 
 
+<button class="chat-launcher" onclick="toggleChat()" aria-label="باز کردن پشتیبانی">
+ 💬
+</button>
+
+<div class="chat-widget" id="chatWidget">
+ <div class="chat-header">
+  <div>
+   <strong>ZINO TECH</strong>
+   <small>پاسخگوی خودکار فروشگاه</small>
+  </div>
+  <button class="chat-close" onclick="toggleChat()">×</button>
+ </div>
+
+ <div class="chat-body" id="chatBody">
+  <div class="chat-message bot-message">
+   سلام! 👋 به فروشگاه ZINO TECH خوش آمدید.
+   چه کمکی می‌توانم به شما بکنم؟
+  </div>
+
+  <div class="chat-options">
+   <button class="chat-option" onclick="chatReply('محصولات')">🛍️ معرفی محصولات</button>
+   <button class="chat-option" onclick="chatReply('خرید')">🛒 راهنمای خرید</button>
+   <button class="chat-option" onclick="chatReply('قیمت')">💰 قیمت محصولات</button>
+   <button class="chat-option" onclick="chatReply('پیگیری سفارش')">📦 پیگیری سفارش</button>
+   <button class="chat-option" onclick="chatReply('پرداخت')">💳 روش پرداخت</button>
+   <button class="chat-option" onclick="chatReply('ارسال')">🚚 نحوه ارسال</button>
+   <button class="chat-option" onclick="chatReply('تماس')">☎️ تماس با ما</button>
+  </div>
+ </div>
+
+ <div class="chat-input-area">
+  <input id="chatInput" type="text" placeholder="سؤال خود را بنویسید..."
+   onkeydown="if(event.key==='Enter')sendChat()">
+  <button onclick="sendChat()">ارسال</button>
+ </div>
+</div>
+
 <div class="modal" id="cartModal" onclick="modalBackgroundClick(event)">
  <div class="modal-box">
   <div class="modal-header">
@@ -446,6 +606,81 @@ let cart=loadSavedCart();
 
 function saveCart(){
  localStorage.setItem("zinoCart",JSON.stringify(cart));
+ 
+function toggleChat(){
+ document.getElementById("chatWidget").classList.toggle("open");
+}
+
+function addChatMessage(message,type){
+ const body=document.getElementById("chatBody");
+ const item=document.createElement("div");
+
+ item.className="chat-message "+
+  (type==="user"?"user-message":"bot-message");
+
+ item.textContent=message;
+ body.appendChild(item);
+ body.scrollTop=body.scrollHeight;
+}
+
+function chatReply(topic){
+ const answers={
+  "محصولات":"برای مشاهده محصولات به بخش محصولات فروشگاه بروید. می‌توانید از دسته‌بندی‌ها و جستجو استفاده کنید.",
+  "خرید":"برای خرید، محصول موردنظر را به سبد خرید اضافه کنید، سپس سبد را باز کرده و گزینه ثبت سفارش را انتخاب کنید.",
+  "قیمت":"قیمت هر محصول در صفحه همان محصول نمایش داده شده است. برای مشاهده قیمت‌ها به بخش محصولات مراجعه کنید.",
+  "پیگیری سفارش":"برای پیگیری سفارش خود از لینک زیر استفاده کنید:\nhttps://zino-tech.pages.dev/track-order",
+  "پرداخت":"در حال حاضر صفحه پرداخت فروشگاه در حالت آزمایشی است و پرداخت واقعی هنوز فعال نشده است.",
+  "ارسال":"برای اطلاع از شرایط ارسال و زمان تحویل سفارش، با پشتیبانی فروشگاه تماس بگیرید.",
+  "تماس":"شماره پشتیبانی:\n0916-570-2975\nواتساپ:\nhttps://wa.me/989165702975"
+ };
+
+ addChatMessage(topic,"user");
+ addChatMessage(answers[topic]||"لطفاً سؤال خود را واضح‌تر بنویسید.","bot");
+}
+
+function sendChat(){
+ const input=document.getElementById("chatInput");
+ const message=input.value.trim();
+
+ if(!message)return;
+
+ addChatMessage(message,"user");
+ input.value="";
+
+ const q=message.replace(/\s+/g," ").toLowerCase();
+
+ let answer="متوجه سؤال شما نشدم. لطفاً از گزینه‌های بالا استفاده کنید یا با پشتیبانی تماس بگیرید.";
+
+ if(q.includes("سفارش")||q.includes("پیگیری")){
+  answer="برای پیگیری سفارش از این لینک استفاده کنید:\nhttps://zino-tech.pages.dev/track-order";
+ }
+ else if(q.includes("قیمت")||q.includes("چند")){
+  answer="قیمت محصولات در صفحه محصولات فروشگاه درج شده است.";
+ }
+ else if(q.includes("خرید")||q.includes("سبد")){
+  answer="محصول را به سبد خرید اضافه کنید و سپس اطلاعات تحویل را وارد و سفارش را ثبت کنید.";
+ }
+ else if(q.includes("پرداخت")||q.includes("پول")){
+  answer="صفحه پرداخت فعلی آزمایشی است و پرداخت واقعی هنوز فعال نشده است.";
+ }
+ else if(q.includes("ارسال")||q.includes("پست")){
+  answer="برای اطلاع از شرایط ارسال با پشتیبانی فروشگاه تماس بگیرید.";
+ }
+ else if(q.includes("سلام")){
+  answer="سلام! خوش آمدید 🌹 چطور می‌توانم کمکتان کنم؟";
+ }
+ else if(q.includes("تماس")||q.includes("تلفن")||q.includes("واتساپ")){
+  answer="شماره تماس: 0916-570-2975\nواتساپ: https://wa.me/989165702975";
+ }
+ else if(q.includes("محصول")){
+  answer="برای مشاهده محصولات به بخش محصولات فروشگاه مراجعه کنید.";
+ }
+
+ setTimeout(()=>{
+  addChatMessage(answer,"bot");
+ },300);
+}
+
  updateCart();
 }
 
