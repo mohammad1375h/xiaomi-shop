@@ -52,97 +52,42 @@ footer strong{color:#ff6900}
 .empty{grid-column:1/-1;text-align:center;padding:30px;background:white;border-radius:12px;line-height:2}
 
 /* پنجره سبد خرید */
-.modal{
- display:none;
- position:fixed;
- inset:0;
- background:rgba(0,0,0,.65);
- z-index:1000;
- align-items:center;
- justify-content:center;
- padding:15px;
-}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1000;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.modal-box{
- background:white;
- width:100%;
- max-width:650px;
- max-height:90vh;
- overflow:auto;
- border-radius:15px;
- padding:22px;
-}
-.modal-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:1px solid #eee;
- padding-bottom:15px;
-}
+.modal-box{background:white;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:15px;padding:22px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:15px}
 .modal-header h2{margin:0;font-size:21px}
-.close-btn{
- border:0;
- background:#eee;
- border-radius:8px;
- padding:8px 13px;
- cursor:pointer;
- font-size:20px;
-}
-.cart-item{
- display:flex;
- align-items:center;
- gap:12px;
- padding:15px 0;
- border-bottom:1px solid #eee;
-}
-.cart-item img{
- width:75px;
- height:75px;
- object-fit:contain;
- background:#fafafa;
- border-radius:9px;
-}
+.close-btn{border:0;background:#eee;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:20px}
+.cart-item{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #eee}
+.cart-item img{width:75px;height:75px;object-fit:contain;background:#fafafa;border-radius:9px}
 .cart-info{flex:1;min-width:0}
 .cart-info h3{font-size:14px;line-height:1.8;margin:0 0 7px}
 .cart-price{color:#e96500;font-size:13px}
-.quantity{
- display:flex;
- align-items:center;
- gap:9px;
- margin-top:10px;
-}
-.quantity button{
- border:0;
- background:#eee;
- padding:6px 11px;
- border-radius:6px;
- cursor:pointer;
- font-size:17px;
-}
-.remove-btn{
- border:0;
- background:#ffe6e6;
- color:#c00;
- padding:8px 10px;
- border-radius:7px;
- cursor:pointer;
-}
-.total{
- display:flex;
- justify-content:space-between;
- font-weight:bold;
- font-size:18px;
- padding:20px 0;
-}
+.quantity{display:flex;align-items:center;gap:9px;margin-top:10px}
+.quantity button{border:0;background:#eee;padding:6px 11px;border-radius:6px;cursor:pointer;font-size:17px}
+.remove-btn{border:0;background:#ffe6e6;color:#c00;padding:8px 10px;border-radius:7px;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-weight:bold;font-size:18px;padding:20px 0}
 .total span:last-child{color:#e96500}
-.clear-cart{
- background:#eee;
- border:0;
- padding:11px 16px;
- border-radius:8px;
- cursor:pointer;
- font-family:inherit;
-}
+.cart-actions{display:flex;gap:10px;flex-wrap:wrap}
+.clear-cart,.continue-btn,.checkout-btn,.submit-order,.back-cart{border:0;padding:12px 16px;border-radius:8px;cursor:pointer;font-family:inherit}
+.clear-cart{background:#eee}
+.continue-btn{background:#333;color:white}
+.checkout-btn,.submit-order{background:#ff6900;color:white}
+.checkout-btn:disabled,.submit-order:disabled{background:#aaa;cursor:not-allowed}
+.checkout-area{display:none;margin-top:22px;padding-top:18px;border-top:1px solid #eee}
+.checkout-area.show{display:block}
+.checkout-area h3{margin-top:0}
+.checkout-field{margin:13px 0}
+.checkout-field label{display:block;font-size:13px;margin-bottom:7px;font-weight:bold}
+.checkout-field input,.checkout-field textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:14px}
+.checkout-field textarea{min-height:85px;resize:vertical}
+.checkout-actions{display:flex;gap:10px;flex-wrap:wrap}
+.back-cart{background:#eee}
+.checkout-message{display:none;margin-top:14px;padding:12px;border-radius:8px;line-height:1.9;font-size:13px}
+.checkout-message.show{display:block}
+.checkout-message.error{background:#ffe8e8;color:#a40000}
+.checkout-message.success{background:#e8f7ec;color:#17652c}
+
 @media(max-width:850px){
  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hero h1{font-size:29px}
@@ -171,6 +116,7 @@ footer strong{color:#ff6900}
  .cart-item img{width:55px;height:55px}
  .cart-info h3{font-size:12px}
  .remove-btn{font-size:11px;padding:7px}
+ .modal-box{padding:15px}
 }
 </style>
 </head>
@@ -237,44 +183,85 @@ footer strong{color:#ff6900}
  تمامی حقوق محفوظ است.
 </footer>
 
-<!-- پنجره سبد خرید -->
+<!-- پنجره سبد خرید و ثبت سفارش -->
 <div class="modal" id="cartModal" onclick="modalBackgroundClick(event)">
  <div class="modal-box">
   <div class="modal-header">
    <h2>🛒 سبد خرید شما</h2>
    <button class="close-btn" onclick="closeCart()">×</button>
   </div>
+
   <div id="cartItems"></div>
+
   <div class="total">
    <span>مبلغ کل:</span>
    <span id="cartTotal">۰ تومان</span>
   </div>
-  <button class="clear-cart" onclick="clearCart()">خالی کردن سبد خرید</button>
+
+  <div class="cart-actions" id="cartActions">
+   <button class="clear-cart" onclick="clearCart()">خالی کردن سبد خرید</button>
+   <button class="continue-btn" onclick="closeCart()">ادامه خرید</button>
+   <button class="checkout-btn" onclick="showCheckout()">ثبت سفارش</button>
+  </div>
+
+  <div class="checkout-area" id="checkoutArea">
+   <h3>📝 اطلاعات تحویل سفارش</h3>
+
+   <form id="checkoutForm">
+    <div class="checkout-field">
+     <label for="checkoutName">نام و نام خانوادگی *</label>
+     <input id="checkoutName" name="customer_name" maxlength="120" required autocomplete="name" placeholder="نام گیرنده">
+    </div>
+
+    <div class="checkout-field">
+     <label for="checkoutPhone">شماره تماس *</label>
+     <input id="checkoutPhone" name="phone" type="tel" maxlength="30" required autocomplete="tel" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷">
+    </div>
+
+    <div class="checkout-field">
+     <label for="checkoutAddress">نشانی کامل *</label>
+     <textarea id="checkoutAddress" name="address" maxlength="1000" required autocomplete="street-address" placeholder="استان، شهر، خیابان، پلاک و واحد"></textarea>
+    </div>
+
+    <div class="checkout-field">
+     <label for="checkoutDescription">توضیحات سفارش (اختیاری)</label>
+     <textarea id="checkoutDescription" name="description" maxlength="1000" placeholder="توضیحات تکمیلی، رنگ یا زمان مناسب تحویل..."></textarea>
+    </div>
+
+    <div class="checkout-actions">
+     <button class="submit-order" id="submitOrder" type="submit">ثبت نهایی سفارش</button>
+     <button class="back-cart" type="button" onclick="hideCheckout()">بازگشت به سبد خرید</button>
+    </div>
+   </form>
+
+   <div class="checkout-message" id="checkoutMessage" role="status" aria-live="polite"></div>
+  </div>
  </div>
 </div>
 
 <script>
-let products = [];
-let activeCategory = "all";
+let products=[];
+let activeCategory="all";
 
-/* سبد خرید و سازگاری با اطلاعات قبلی */
+/* خواندن سبد خرید ذخیره‌شده */
 function loadSavedCart(){
  try{
-  const saved = JSON.parse(localStorage.getItem("zinoCart") || "[]");
-  if(!Array.isArray(saved)) return [];
+  const saved=JSON.parse(localStorage.getItem("zinoCart")||"[]");
+  if(!Array.isArray(saved))return [];
 
   return saved.map(item=>{
-   if(typeof item === "object" && item !== null){
+   if(typeof item==="object"&&item!==null){
     return {id:Number(item.id),qty:Math.max(1,Number(item.qty)||1)};
    }
    return {id:Number(item),qty:1};
   }).filter(item=>Number.isFinite(item.id));
+
  }catch(e){
   return [];
  }
 }
 
-let cart = loadSavedCart();
+let cart=loadSavedCart();
 
 function saveCart(){
  localStorage.setItem("zinoCart",JSON.stringify(cart));
@@ -282,25 +269,33 @@ function saveCart(){
 }
 
 function formatPrice(n){
- return Number(n || 0).toLocaleString("fa-IR")+" تومان";
+ return Number(n||0).toLocaleString("fa-IR")+" تومان";
 }
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[char]));
 }
 
+/* دریافت محصولات */
 async function loadProducts(){
  const productList=document.getElementById("productList");
  productList.innerHTML='<div class="empty">در حال دریافت محصولات...</div>';
 
  try{
   const response=await fetch("/api/products",{method:"GET",cache:"no-store"});
-  if(!response.ok) throw new Error("خطا در سرور");
+  if(!response.ok)throw new Error("خطا در سرور");
 
   const result=await response.json();
-  if(!result.success || !Array.isArray(result.products)) throw new Error("اطلاعات نامعتبر");
+
+  if(!result.success||!Array.isArray(result.products)){
+   throw new Error("اطلاعات نامعتبر");
+  }
 
   products=result.products;
   renderProducts();
@@ -312,20 +307,22 @@ async function loadProducts(){
  }
 }
 
+/* نمایش محصولات */
 function renderProducts(){
  const q=document.getElementById("search").value.trim().toLowerCase();
 
  const list=products.filter(p=>
-  (activeCategory==="all" || p.category===activeCategory) &&
+  (activeCategory==="all"||p.category===activeCategory)&&
   String(p.name||"").toLowerCase().includes(q)
  );
 
  document.getElementById("productList").innerHTML=list.length
- ? list.map(p=>{
+ ?list.map(p=>{
   const stock=Number(p.stock||0);
+
   const imageHTML=p.image_url
-   ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='📦'">`
-   : "📦";
+   ?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='📦'">`
+   :"📦";
 
   return `
    <div class="product">
@@ -336,11 +333,11 @@ function renderProducts(){
     ${p.colors?`<div class="colors">رنگ‌ها: ${escapeHTML(p.colors)}</div>`:""}
     <div class="stock">موجودی: ${stock.toLocaleString("fa-IR")} عدد</div>
     ${stock>0
-     ? `<button onclick="addCart(${Number(p.id)})">افزودن به سبد خرید</button>`
-     : `<button disabled>ناموجود</button>`}
+     ?`<button onclick="addCart(${Number(p.id)})">افزودن به سبد خرید</button>`
+     :`<button disabled>ناموجود</button>`}
    </div>`;
  }).join("")
- : '<div class="empty">محصولی پیدا نشد.</div>';
+ :'<div class="empty">محصولی پیدا نشد.</div>';
 }
 
 function filterProducts(cat,btn){
@@ -350,12 +347,13 @@ function filterProducts(cat,btn){
  renderProducts();
 }
 
+/* افزودن به سبد خرید */
 function addCart(id){
  const product=products.find(p=>Number(p.id)===Number(id));
  if(!product){alert("محصول پیدا نشد.");return;}
 
  const stock=Number(product.stock||0);
- const existing=cart.find(item=>item.id===id);
+ const existing=cart.find(item=>item.id===Number(id));
  const currentQty=existing?existing.qty:0;
 
  if(currentQty>=stock){
@@ -363,8 +361,8 @@ function addCart(id){
   return;
  }
 
- if(existing) existing.qty++;
- else cart.push({id:id,qty:1});
+ if(existing)existing.qty++;
+ else cart.push({id:Number(id),qty:1});
 
  saveCart();
  renderCart();
@@ -376,26 +374,41 @@ function updateCart(){
  document.getElementById("cartCount").textContent=count.toLocaleString("fa-IR");
 }
 
+/* نمایش سبد خرید */
 function renderCart(){
  const container=document.getElementById("cartItems");
  let total=0;
 
+ const validCart=cart.filter(item=>
+  products.some(p=>Number(p.id)===item.id)
+ );
+
+ if(validCart.length!==cart.length){
+  cart=validCart;
+  localStorage.setItem("zinoCart",JSON.stringify(cart));
+  updateCart();
+ }
+
  if(cart.length===0){
   container.innerHTML='<div class="empty">سبد خرید شما خالی است.</div>';
   document.getElementById("cartTotal").textContent=formatPrice(0);
+  document.getElementById("cartActions").style.display="none";
+  document.getElementById("checkoutArea").classList.remove("show");
   return;
  }
 
+ document.getElementById("cartActions").style.display="flex";
+
  container.innerHTML=cart.map(item=>{
   const product=products.find(p=>Number(p.id)===item.id);
-  if(!product) return "";
+  if(!product)return "";
 
   const price=Number(product.price||0);
   total+=price*item.qty;
 
   const img=product.image_url
-   ? `<img src="${escapeHTML(product.image_url)}" alt="">`
-   : `<img src="" alt="📦">`;
+   ?`<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`
+   :`<div>📦</div>`;
 
   return `
    <div class="cart-item">
@@ -416,12 +429,15 @@ function renderCart(){
  document.getElementById("cartTotal").textContent=formatPrice(total);
 }
 
+/* تغییر تعداد */
 function changeQty(id,change){
  const item=cart.find(i=>i.id===id);
  const product=products.find(p=>Number(p.id)===id);
- if(!item || !product) return;
+
+ if(!item||!product)return;
 
  const newQty=item.qty+change;
+
  if(newQty<=0){
   removeCart(id);
   return;
@@ -444,15 +460,22 @@ function removeCart(id){
 }
 
 function clearCart(){
- if(!cart.length) return;
- if(!confirm("سبد خرید کاملاً خالی شود؟")) return;
+ if(!cart.length)return;
+ if(!confirm("سبد خرید کاملاً خالی شود؟"))return;
+
  cart=[];
  saveCart();
  renderCart();
+ hideCheckout();
 }
 
+/* باز و بسته کردن پنجره */
 function openCart(){
  renderCart();
+
+ document.getElementById("checkoutMessage").className="checkout-message";
+ document.getElementById("checkoutMessage").textContent="";
+
  document.getElementById("cartModal").classList.add("show");
 }
 
@@ -461,11 +484,105 @@ function closeCart(){
 }
 
 function modalBackgroundClick(event){
- if(event.target.id==="cartModal") closeCart();
+ if(event.target.id==="cartModal")closeCart();
 }
 
+/* نمایش فرم ثبت سفارش */
+function showCheckout(){
+ if(!cart.length){
+  alert("سبد خرید شما خالی است.");
+  return;
+ }
+
+ document.getElementById("checkoutArea").classList.add("show");
+
+ document.getElementById("checkoutMessage").className="checkout-message";
+ document.getElementById("checkoutMessage").textContent="";
+
+ document.getElementById("checkoutArea").scrollIntoView({
+  behavior:"smooth",
+  block:"nearest"
+ });
+}
+
+function hideCheckout(){
+ document.getElementById("checkoutArea").classList.remove("show");
+}
+
+function showCheckoutMessage(message,type){
+ const box=document.getElementById("checkoutMessage");
+ box.textContent=message;
+ box.className="checkout-message show "+type;
+}
+
+/* ارسال سفارش به سرور */
+document.getElementById("checkoutForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!cart.length){
+  showCheckoutMessage("سبد خرید شما خالی است.","error");
+  return;
+ }
+
+ const button=document.getElementById("submitOrder");
+ button.disabled=true;
+ button.textContent="در حال ثبت سفارش...";
+
+ const payload={
+  customer_name:document.getElementById("checkoutName").value.trim(),
+  phone:document.getElementById("checkoutPhone").value.trim(),
+  address:document.getElementById("checkoutAddress").value.trim(),
+  description:document.getElementById("checkoutDescription").value.trim(),
+  items:cart.map(item=>({
+   id:item.id,
+   qty:item.qty
+  }))
+ };
+
+ try{
+  const response=await fetch("/api/orders",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(payload)
+  });
+
+  let result={};
+  try{result=await response.json();}catch(e){}
+
+  if(!response.ok||!result.success){
+   throw new Error(result.error||result.message||"ثبت سفارش انجام نشد. لطفاً دوباره تلاش کنید.");
+  }
+
+  const orderNumber=result.order_id??result.id??"";
+
+  cart=[];
+  saveCart();
+  renderCart();
+
+  document.getElementById("checkoutArea").classList.remove("show");
+  document.getElementById("checkoutForm").reset();
+
+  const successText=orderNumber
+   ?`سفارش شما با شماره ${orderNumber} با موفقیت ثبت شد. برای پیگیری سفارش با پشتیبانی تماس بگیرید.`
+   :"سفارش شما با موفقیت ثبت شد. برای پیگیری سفارش با پشتیبانی تماس بگیرید.";
+
+  showCheckoutMessage(successText,"success");
+
+  document.getElementById("cartActions").style.display="none";
+
+ }catch(error){
+  console.error(error);
+  showCheckoutMessage(error.message||"ارتباط با سرور برقرار نشد. دوباره تلاش کنید.","error");
+
+ }finally{
+  button.disabled=false;
+  button.textContent="ثبت نهایی سفارش";
+ }
+});
+
 document.addEventListener("keydown",event=>{
- if(event.key==="Escape") closeCart();
+ if(event.key==="Escape")closeCart();
 });
 
 updateCart();
