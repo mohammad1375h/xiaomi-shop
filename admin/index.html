@@ -7,108 +7,70 @@
 <title>ورود مدیریت | ZINO TECH</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#111;
+  color:#fff;
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  font-family: Tahoma, Arial, sans-serif;
-  background: #111;
-  color: #fff;
+.login-box{
+  width:100%;
+  max-width:400px;
+  padding:35px 28px;
+  background:#1d1d1d;
+  border:1px solid #333;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 15px 45px #0008;
 }
-
-.login-box {
-  width: 100%;
-  max-width: 400px;
-  padding: 35px 28px;
-  background: #1d1d1d;
-  border: 1px solid #333;
-  border-radius: 18px;
-  text-align: center;
-  box-shadow: 0 15px 45px #0008;
+.logo{font-size:30px;font-weight:bold;margin-bottom:8px}
+.logo span{color:#ff7900}
+.subtitle{color:#aaa;font-size:14px;margin-bottom:30px}
+input{
+  width:100%;
+  padding:15px;
+  margin-bottom:18px;
+  border:1px solid #444;
+  border-radius:9px;
+  background:#292929;
+  color:white;
+  font-size:15px;
+  outline:none;
 }
-
-.logo {
-  font-size: 30px;
-  font-weight: bold;
-  margin-bottom: 8px;
+input:focus{border-color:#ff7900}
+button{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:9px;
+  background:#ff7900;
+  color:#111;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
 }
-
-.logo span {
-  color: #ff7900;
-}
-
-.subtitle {
-  color: #aaa;
-  font-size: 14px;
-  margin-bottom: 30px;
-}
-
-input {
-  width: 100%;
-  padding: 15px;
-  margin-bottom: 18px;
-  border: 1px solid #444;
-  border-radius: 9px;
-  background: #292929;
-  color: white;
-  font-size: 15px;
-  outline: none;
-}
-
-input:focus {
-  border-color: #ff7900;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  border: 0;
-  border-radius: 9px;
-  background: #ff7900;
-  color: #111;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #ff922e;
-}
-
-.message {
-  margin-top: 18px;
-  font-size: 13px;
-  color: #ff7777;
-}
-
-.back {
-  display: inline-block;
-  margin-top: 25px;
-  color: #aaa;
-  text-decoration: none;
-  font-size: 13px;
+button:disabled{opacity:.6;cursor:wait}
+.message{margin-top:18px;font-size:13px;line-height:2}
+.back{
+  display:inline-block;
+  margin-top:25px;
+  color:#aaa;
+  text-decoration:none;
+  font-size:13px;
 }
 </style>
 </head>
 
 <body>
-
 <div class="login-box">
-
-  <div class="logo">
-    ZINO <span>TECH</span>
-  </div>
-
-  <div class="subtitle">
-    پنل مدیریت فروشگاه
-  </div>
+  <div class="logo">ZINO <span>TECH</span></div>
+  <div class="subtitle">پنل مدیریت فروشگاه</div>
 
   <form id="loginForm">
     <input
@@ -118,28 +80,71 @@ button:hover {
       autocomplete="current-password"
       required
     >
-
-    <button type="submit">
+    <button type="submit" id="loginButton">
       ورود به پنل مدیریت
     </button>
   </form>
 
   <div class="message" id="message"></div>
-
-  <a class="back" href="/">
-    بازگشت به فروشگاه
-  </a>
-
+  <a class="back" href="/">بازگشت به فروشگاه</a>
 </div>
 
 <script>
-document.getElementById("loginForm").addEventListener("submit", function(event) {
+const form = document.getElementById("loginForm");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
+form.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  document.getElementById("message").textContent =
-    "سیستم ورود هنوز راه‌اندازی نشده است. لطفاً مرحله بعد را انجام دهید.";
+  button.disabled = true;
+  button.textContent = "در حال بررسی...";
+  message.style.color = "#aaa";
+  message.textContent = "لطفاً صبر کنید";
+
+  try {
+    const response = await fetch("/api/admin", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        password: password.value
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "ورود ناموفق بود");
+    }
+
+    const check = await fetch("/api/admin", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    const session = await check.json();
+
+    if (!session.success) {
+      throw new Error("نشست ورود تأیید نشد");
+    }
+
+    message.style.color = "#55d88a";
+    message.textContent = "ورود موفق بود! سیستم مدیریت آماده اتصال است.";
+    password.value = "";
+
+  } catch (error) {
+    message.style.color = "#ff7777";
+    message.textContent = error.message || "خطا در ارتباط با سرور";
+  } finally {
+    button.disabled = false;
+    button.textContent = "ورود به پنل مدیریت";
+  }
 });
 </script>
-
 </body>
 </html>
