@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیگیری سفارش | ZINO TECH</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f4f4f4;
+  color:#222;
+}
+header{
+  background:#151515;
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#ff7900}
+header p{font-size:13px;color:#ccc}
+.container{
+  max-width:650px;
+  margin:35px auto;
+  padding:15px;
+}
+.panel{
+  background:white;
+  padding:25px;
+  border-radius:13px;
+  box-shadow:0 3px 15px #0000000c;
+  margin-bottom:20px;
+}
+h2{font-size:19px;margin-top:0}
+input{
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border:1px solid #ddd;
+  border-radius:8px;
+  font-family:inherit;
+  font-size:15px;
+}
+button{
+  width:100%;
+  border:0;
+  border-radius:8px;
+  padding:14px;
+  margin-top:10px;
+  background:#ff7900;
+  color:#111;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+.message{
+  margin-top:15px;
+  font-size:13px;
+  line-height:2;
+  color:#b42318;
+}
+.result{display:none}
+.order-top{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  border-bottom:1px solid #eee;
+  padding-bottom:15px;
+}
+.order-top h3{margin:0;font-size:17px}
+.status{
+  padding:7px 12px;
+  border-radius:7px;
+  background:#eee;
+  font-size:13px;
+}
+.pending{background:#fff3d6;color:#986500}
+.confirmed{background:#e1f5e9;color:#16834a}
+.shipped{background:#e4efff;color:#2463a5}
+.cancelled{background:#ffe2df;color:#b42318}
+.info p{
+  font-size:14px;
+  line-height:2;
+  color:#555;
+}
+.items{
+  background:#f7f7f7;
+  padding:15px;
+  border-radius:9px;
+  margin:15px 0;
+}
+.item{
+  border-bottom:1px solid #e5e5e5;
+  padding:9px 0;
+  font-size:13px;
+  line-height:2;
+}
+.item:last-child{border:0}
+.total{
+  font-weight:bold;
+  color:#d96800;
+  font-size:17px;
+}
+footer{
+  text-align:center;
+  color:#888;
+  font-size:12px;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ZINO <span>TECH</span></div>
+  <p>سامانه پیگیری سفارش مشتریان</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+  <h2>پیگیری سفارش</h2>
+  <p style="font-size:13px;color:#777;line-height:2">
+    شماره سفارش و شماره موبایلی را که هنگام ثبت سفارش وارد کرده‌اید بنویسید.
+  </p>
+
+  <form id="trackForm">
+    <input
+      id="orderId"
+      type="number"
+      min="1"
+      placeholder="شماره سفارش"
+      required
+    >
+
+    <input
+      id="phone"
+      type="tel"
+      maxlength="30"
+      placeholder="شماره موبایل"
+      required
+    >
+
+    <button id="submitBtn" type="submit">
+      پیگیری سفارش
+    </button>
+  </form>
+
+  <div class="message" id="message"></div>
+</section>
+
+<section class="panel result" id="result">
+  <div class="order-top">
+    <h3 id="orderNumber"></h3>
+    <span class="status" id="orderStatus"></span>
+  </div>
+
+  <div class="info">
+    <p><strong>تاریخ ثبت:</strong> <span id="orderDate"></span></p>
+  </div>
+
+  <div class="items">
+    <strong>اقلام سفارش:</strong>
+    <div id="orderItems"></div>
+  </div>
+
+  <p class="total">
+    مبلغ کل:
+    <span id="orderTotal"></span>
+    تومان
+  </p>
+</section>
+
+</main>
+
+<footer>
+  ZINO TECH | فروشگاه تکنولوژی
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function statusInfo(status){
+  const statuses = {
+    pending:{
+      text:"در انتظار بررسی",
+      className:"pending"
+    },
+    confirmed:{
+      text:"تأیید شده",
+      className:"confirmed"
+    },
+    shipped:{
+      text:"ارسال شده",
+      className:"shipped"
+    },
+    cancelled:{
+      text:"لغو شده",
+      className:"cancelled"
+    }
+  };
+
+  return statuses[status] || {
+    text:"نامشخص",
+    className:""
+  };
+}
+
+function formatDate(value){
+  if(!value) return "ثبت نشده";
+
+  const date = new Date(value);
+
+  if(Number.isNaN(date.getTime())){
+    return String(value);
+  }
+
+  return date.toLocaleString("fa-IR");
+}
+
+$("trackForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const order_id = Number($("orderId").value);
+  const phone = $("phone").value.trim();
+
+  $("message").textContent = "";
+  $("result").style.display = "none";
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "در حال جستجو...";
+
+  try{
+    const response = await fetch("/api/track-order", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        order_id,
+        phone
+      }),
+      cache:"no-store"
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(
+        data.error || "سفارش پیدا نشد."
+      );
+    }
+
+    const order = data.order;
+
+    $("orderNumber").textContent =
+      "سفارش شماره " + order.id;
+
+    const status = statusInfo(order.status);
+
+    $("orderStatus").textContent = status.text;
+    $("orderStatus").className =
+      "status " + status.className;
+
+    $("orderDate").textContent =
+      formatDate(order.created_at);
+
+    const items = Array.isArray(order.items)
+      ? order.items
+      : [];
+
+    if(items.length){
+      $("orderItems").innerHTML = items.map(item => `
+        <div class="item">
+          <strong>${escapeHTML(item.name || "محصول")}</strong>
+          <br>
+          تعداد: ${Number(item.qty || 0).toLocaleString("fa-IR")}
+          <br>
+          قیمت واحد:
+          ${Number(item.price || 0).toLocaleString("fa-IR")}
+          تومان
+        </div>
+      `).join("");
+    }else{
+      $("orderItems").textContent =
+        "اطلاعات محصولات موجود نیست.";
+    }
+
+    $("orderTotal").textContent =
+      Number(order.total_price || 0).toLocaleString("fa-IR");
+
+    $("result").style.display = "block";
+
+    $("result").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  }catch(error){
+    $("message").textContent = error.message;
+  }finally{
+    $("submitBtn").disabled = false;
+    $("submitBtn").textContent = "پیگیری سفارش";
+  }
+});
+</script>
+
+</body>
+</html>
