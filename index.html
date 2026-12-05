@@ -606,9 +606,13 @@ let cart=loadSavedCart();
 
 function saveCart(){
  localStorage.setItem("zinoCart",JSON.stringify(cart));
- 
+ updateCart();
+}
+
+/* پاسخگوی آنلاین ZINO TECH */
 function toggleChat(){
- document.getElementById("chatWidget").classList.toggle("open");
+ const widget=document.getElementById("chatWidget");
+ if(widget) widget.classList.toggle("open");
 }
 
 function addChatMessage(message,type){
@@ -681,8 +685,6 @@ function sendChat(){
  },300);
 }
 
- updateCart();
-}
 
 function formatPrice(n){
  return Number(n||0).toLocaleString("fa-IR")+" تومان";
