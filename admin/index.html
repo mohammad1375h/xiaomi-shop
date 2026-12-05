@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورود مدیریت | ZINO TECH</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #111;
+  color: #fff;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 400px;
+  padding: 35px 28px;
+  background: #1d1d1d;
+  border: 1px solid #333;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 15px 45px #0008;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.logo span {
+  color: #ff7900;
+}
+
+.subtitle {
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 18px;
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: #292929;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #ff7900;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #ff7900;
+  color: #111;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ff922e;
+}
+
+.message {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #ff7777;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #aaa;
+  text-decoration: none;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+  <div class="logo">
+    ZINO <span>TECH</span>
+  </div>
+
+  <div class="subtitle">
+    پنل مدیریت فروشگاه
+  </div>
+
+  <form id="loginForm">
+    <input
+      type="password"
+      id="password"
+      placeholder="رمز عبور مدیریت"
+      autocomplete="current-password"
+      required
+    >
+
+    <button type="submit">
+      ورود به پنل مدیریت
+    </button>
+  </form>
+
+  <div class="message" id="message"></div>
+
+  <a class="back" href="/">
+    بازگشت به فروشگاه
+  </a>
+
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  document.getElementById("message").textContent =
+    "سیستم ورود هنوز راه‌اندازی نشده است. لطفاً مرحله بعد را انجام دهید.";
+});
+</script>
+
+</body>
+</html>
