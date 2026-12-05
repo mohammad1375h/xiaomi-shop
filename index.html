@@ -49,6 +49,7 @@ nav a:hover{color:#ff6900}
 .feature-icon{font-size:30px}
 footer{background:#171717;color:#ddd;text-align:center;padding:30px 15px;line-height:2.2;margin-top:55px}
 footer strong{color:#ff6900}
+footer a{color:#ff7900;font-weight:bold}
 .empty{grid-column:1/-1;text-align:center;padding:30px;background:white;border-radius:12px;line-height:2}
 
 /* پنجره سبد خرید */
@@ -87,6 +88,8 @@ footer strong{color:#ff6900}
 .checkout-message.show{display:block}
 .checkout-message.error{background:#ffe8e8;color:#a40000}
 .checkout-message.success{background:#e8f7ec;color:#17652c}
+.track-order-btn{display:inline-block;margin-top:12px;padding:11px 18px;background:#17652c;color:white;border-radius:8px;font-weight:bold}
+.track-order-btn:hover{background:#104b20}
 
 @media(max-width:850px){
  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -126,10 +129,11 @@ footer strong{color:#ff6900}
 <header>
  <div class="logo">ZINO <span>TECH</span></div>
  <nav>
-  <a href="#">صفحه اصلی</a>
+  <a href="/">صفحه اصلی</a>
   <a href="#products">محصولات</a>
   <a href="#categories">دسته‌بندی</a>
   <a href="#about">درباره ما</a>
+  <a href="/track-order">پیگیری سفارش</a>
  </nav>
  <button class="cart" onclick="openCart()">
   🛒 سبد خرید: <span id="cartCount">۰</span>
@@ -180,6 +184,7 @@ footer strong{color:#ff6900}
 <footer>
  <strong>ZINO TECH</strong><br>
  فروشگاه محصولات شیائومی و تکنولوژی<br>
+ <a href="/track-order">پیگیری سفارش مشتریان</a><br>
  تمامی حقوق محفوظ است.
 </footer>
 
@@ -564,10 +569,20 @@ document.getElementById("checkoutForm").addEventListener("submit",async event=>{
   document.getElementById("checkoutForm").reset();
 
   const successText=orderNumber
-   ?`سفارش شما با شماره ${orderNumber} با موفقیت ثبت شد. برای پیگیری سفارش با پشتیبانی تماس بگیرید.`
-   :"سفارش شما با موفقیت ثبت شد. برای پیگیری سفارش با پشتیبانی تماس بگیرید.";
+   ?`سفارش شما با شماره ${orderNumber} با موفقیت ثبت شد.`
+   :"سفارش شما با موفقیت ثبت شد.";
 
   showCheckoutMessage(successText,"success");
+
+  /* دکمه رفتن به صفحه پیگیری سفارش */
+  const trackingLink=document.createElement("a");
+  trackingLink.href="/track-order";
+  trackingLink.className="track-order-btn";
+  trackingLink.textContent="پیگیری سفارش";
+
+  const messageBox=document.getElementById("checkoutMessage");
+  messageBox.appendChild(document.createElement("br"));
+  messageBox.appendChild(trackingLink);
 
   document.getElementById("cartActions").style.display="none";
 
