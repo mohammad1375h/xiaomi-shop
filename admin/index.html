@@ -7,63 +7,128 @@
 <title>ورود مدیریت | ZINO TECH</title>
 
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  font-family:Tahoma,Arial,sans-serif;
-  background:#111;
-  color:#fff;
+
+let products = [];
+let activeCategory = "all";
+let cart = JSON.parse(localStorage.getItem("zinoCart") || "[]");
+
+function formatPrice(n) {
+  return Number(n || 0).toLocaleString("fa-IR") + " تومان";
 }
-.login-box{
-  width:100%;
-  max-width:400px;
-  padding:35px 28px;
-  background:#1d1d1d;
-  border:1px solid #333;
-  border-radius:18px;
-  text-align:center;
-  box-shadow:0 15px 45px #0008;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
 }
-.logo{font-size:30px;font-weight:bold;margin-bottom:8px}
-.logo span{color:#ff7900}
-.subtitle{color:#aaa;font-size:14px;margin-bottom:30px}
-input{
-  width:100%;
-  padding:15px;
-  margin-bottom:18px;
-  border:1px solid #444;
-  border-radius:9px;
-  background:#292929;
-  color:white;
-  font-size:15px;
-  outline:none;
+
+async function loadProducts() {
+  const productList = document.getElementById("productList");
+  productList.innerHTML = '<div class="empty">در حال دریافت محصولات...</div>';
+
+  try {
+    const response = await fetch("/api/products", {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("خطا در دریافت محصولات");
+    }
+
+    const result = await response.json();
+
+    if (!result.success || !Array.isArray(result.products)) {
+      throw new Error("پاسخ سرور معتبر نیست");
+    }
+
+    products = result.products;
+    renderProducts();
+
+  } catch (error) {
+    console.error(error);
+    productList.innerHTML =
+      '<div class="empty">دریافت محصولات با مشکل مواجه شد. لطفاً صفحه را دوباره بارگذاری کنید.</div>';
+  }
 }
-input:focus{border-color:#ff7900}
-button{
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:9px;
-  background:#ff7900;
-  color:#111;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
+
+function renderProducts() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+
+  const list = products.filter(p =>
+    (activeCategory === "all" || p.category === activeCategory) &&
+    String(p.name || "").toLowerCase().includes(q)
+  );
+
+  document.getElementById("productList").innerHTML = list.length
+    ? list.map(p => {
+        const image = p.image_url
+          ? `<img src="${escapeHTML(p.image_url)}"
+                  alt="${escapeHTML(p.name)}"
+                  loading="lazy"
+                  onerror="this.parentElement.innerHTML='📦'">`
+          : "📦";
+
+        const stock = Number(p.stock || 0);
+        const button = stock > 0
+          ? `<button onclick="addCart(${Number(p.id)})">افزودن به سبد خرید</button>`
+          : `<button disabled style="opacity:.5;cursor:not-allowed">ناموجود</button>`;
+
+        return `
+          <div class="product">
+            <div class="product-image">${image}</div>
+            <h3>${escapeHTML(p.name)}</h3>
+            <div class="price">${formatPrice(p.price)}</div>
+            ${p.colors ? `<div style="font-size:13px;color:#777;margin-bottom:12px">رنگ‌ها: ${escapeHTML(p.colors)}</div>` : ""}
+            ${button}
+          </div>
+        `;
+      }).join("")
+    : '<div class="empty">محصولی پیدا نشد.</div>';
 }
-button:disabled{opacity:.6;cursor:wait}
-.message{margin-top:18px;font-size:13px;line-height:2}
-.back{
-  display:inline-block;
-  margin-top:25px;
-  color:#aaa;
-  text-decoration:none;
-  font-size:13px;
+
+function filterProducts(cat, btn) {
+  activeCategory = cat;
+
+  document.querySelectorAll(".cat").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  btn.classList.add("active");
+  renderProducts();
 }
+
+function addCart(id) {
+  const product = products.find(p => Number(p.id) === Number(id));
+
+  if (!product) return;
+
+  if (Number(product.stock || 0) <= 0) {
+    alert("این محصول موجود نیست.");
+    return;
+  }
+
+  cart.push(id);
+  localStorage.setItem("zinoCart", JSON.stringify(cart));
+  updateCart();
+
+  alert("محصول به سبد خرید اضافه شد.");
+}
+
+function updateCart() {
+  document.getElementById("cartCount").textContent =
+    cart.length.toLocaleString("fa-IR");
+}
+
+loadProducts();
+updateCart();
+
 </style>
 </head>
 
