@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZINO TECH | فروشگاه تکنولوژی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f5f5;color:#202020}
+header{background:#151515;color:white;padding:17px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:bold;color:#ff6900;letter-spacing:1px}
+.logo span{color:white}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#ff6900}
+.cart{background:#ff6900;color:white;padding:10px 16px;border-radius:8px;font-weight:bold}
+.hero{margin:25px auto;width:90%;max-width:1250px;min-height:330px;border-radius:18px;background:linear-gradient(110deg,#171717,#303030 65%,#71320e);display:flex;align-items:center;justify-content:space-between;padding:45px;color:white;overflow:hidden}
+.hero h1{font-size:42px;margin:0 0 15px}
+.hero h1 span{color:#ff6900}
+.hero p{line-height:2;color:#ddd}
+.hero .cta{display:inline-block;background:#ff6900;color:white;padding:13px 24px;border-radius:8px;text-decoration:none;margin-top:12px}
+.hero-art{font-size:125px;filter:drop-shadow(0 12px 15px #0008)}
+.section{max-width:1250px;width:90%;margin:35px auto}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-title h2{font-size:23px}
+.section-title h2 span{color:#ff6900}
+.categories{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.cat{border:1px solid #ddd;background:white;border-radius:9px;padding:12px 20px;cursor:pointer;font-family:inherit}
+.cat.active,.cat:hover{background:#ff6900;color:white;border-color:#ff6900}
+.search{padding:12px 15px;border:1px solid #ddd;border-radius:8px;font-family:inherit;width:240px;max-width:100%}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product{background:white;border-radius:13px;padding:15px;box-shadow:0 3px 15px #0000000b;transition:.2s}
+.product:hover{transform:translateY(-4px);box-shadow:0 8px 20px #00000012}
+.product img{width:100%;height:175px;object-fit:contain;background:#fafafa;border-radius:9px}
+.product h3{font-size:16px;min-height:42px}
+.price{font-weight:bold;color:#ed6200;font-size:17px}
+.product button{width:100%;border:0;background:#191919;color:white;padding:12px;border-radius:8px;cursor:pointer;font-family:inherit;margin-top:8px}
+.product button:hover{background:#ff6900}
+.empty{text-align:center;padding:30px;grid-column:1/-1}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.feature{background:white;padding:22px;border-radius:12px;text-align:center}
+.feature b{display:block;margin:10px}
+footer{background:#171717;color:#ddd;text-align:center;padding:30px;margin-top:50px;line-height:2}
+footer strong{color:#ff6900}
+@media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:30px}.hero-art{font-size:85px}}
+@media(max-width:500px){header{justify-content:center}nav{justify-content:center;gap:13px}.hero{padding:25px;min-height:270px}.hero-art{font-size:60px}.hero h1{font-size:25px}.products{gap:10px}.product{padding:9px}.product img{height:125px}.product h3{font-size:14px}.features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ZINO <span>TECH</span></div>
+  <nav>
+    <a href="#">صفحه اصلی</a>
+    <a href="#products">محصولات</a>
+    <a href="#categories">دسته‌بندی</a>
+    <a href="#about">درباره ما</a>
+  </nav>
+  <div class="cart">سبد خرید: <span id="cartCount">۰</span></div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>دنیای فناوری با <span>ZINO TECH</span></h1>
+    <p>جدیدترین محصولات شیائومی و دنیای تکنولوژی<br>انتخاب هوشمندانه، خرید آسان</p>
+    <a href="#products" class="cta">مشاهده محصولات</a>
+  </div>
+  <div class="hero-art">📱</div>
+</section>
+
+<section class="section" id="categories">
+  <div class="section-title">
+    <h2>دسته‌بندی <span>محصولات</span></h2>
+  </div>
+  <div class="categories">
+    <button class="cat active" onclick="filterProducts('all',this)">همه محصولات</button>
+    <button class="cat" onclick="filterProducts('mobile',this)">موبایل</button>
+    <button class="cat" onclick="filterProducts('watch',this)">ساعت هوشمند</button>
+    <button class="cat" onclick="filterProducts('audio',this)">هندزفری</button>
+    <button class="cat" onclick="filterProducts('accessory',this)">لوازم جانبی</button>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <div class="section-title">
+    <h2>محصولات <span>فروشگاه</span></h2>
+    <input class="search" id="search" placeholder="جستجوی محصول..." oninput="renderProducts()">
+  </div>
+  <div class="products" id="productList"></div>
+</section>
+
+<section class="section" id="about">
+  <div class="section-title"><h2>چرا <span>ZINO TECH؟</span></h2></div>
+  <div class="features">
+    <div class="feature"><div>🚚</div><b>ارسال سفارش</b>ارسال محصولات به مشتریان</div>
+    <div class="feature"><div>🛡️</div><b>خرید مطمئن</b>ارائه اطلاعات شفاف محصولات</div>
+    <div class="feature"><div>💬</div><b>پشتیبانی</b>پاسخگویی به مشتریان</div>
+  </div>
+</section>
+
+<footer>
+  <strong>ZINO TECH</strong><br>
+  فروشگاه محصولات شیائومی و تکنولوژی<br>
+  تمامی حقوق محفوظ است.
+</footer>
+
+<script>
+const products=[
+{id:1,name:"گوشی شیائومی Redmi Note",price:15000000,category:"mobile",image:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500"},
+{id:2,name:"ساعت هوشمند شیائومی",price:2500000,category:"watch",image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"},
+{id:3,name:"هندزفری بلوتوثی",price:1800000,category:"audio",image:"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=500"},
+{id:4,name:"پاوربانک شیائومی",price:2200000,category:"accessory",image:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=500"}
+];
+let activeCategory="all";
+let cart=JSON.parse(localStorage.getItem("zinoCart")||"[]");
+function formatPrice(n){return n.toLocaleString("fa-IR")+" تومان"}
+function renderProducts(){
+const q=document.getElementById("search").value.trim().toLowerCase();
+const list=products.filter(p=>(activeCategory==="all"||p.category===activeCategory)&&p.name.toLowerCase().includes(q));
+document.getElementById("productList").innerHTML=list.length?list.map(p=>`
+<div class="product">
+<img src="${p.image}" alt="${p.name}">
+<h3>${p.name}</h3>
+<div class="price">${formatPrice(p.price)}</div>
+<button onclick="addCart(${p.id})">افزودن به سبد خرید</button>
+</div>`).join(""):'<div class="empty">محصولی پیدا نشد.</div>';
+}
+function filterProducts(cat,btn){
+activeCategory=cat;
+document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+renderProducts();
+}
+function addCart(id){
+cart.push(id);
+localStorage.setItem("zinoCart",JSON.stringify(cart));
+updateCart();
+alert("محصول به سبد خرید اضافه شد.");
+}
+function updateCart(){
+document.getElementById("cartCount").textContent=cart.length.toLocaleString("fa-IR");
+}
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
