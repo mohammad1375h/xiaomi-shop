@@ -627,39 +627,77 @@ function addChatMessage(message,type){
  body.scrollTop=body.scrollHeight;
 }
 
-function chatReply(topic){
- const answers={
-  "محصولات":"برای مشاهده محصولات به بخش محصولات فروشگاه بروید. می‌توانید از دسته‌بندی‌ها و جستجو استفاده کنید.",
-  "خرید":"برای خرید، محصول موردنظر را به سبد خرید اضافه کنید، سپس سبد را باز کرده و گزینه ثبت سفارش را انتخاب کنید.",
-  "قیمت":"قیمت هر محصول در صفحه همان محصول نمایش داده شده است. برای مشاهده قیمت‌ها به بخش محصولات مراجعه کنید.",
-  "پیگیری سفارش":"برای پیگیری سفارش خود از لینک زیر استفاده کنید:\nhttps://zino-tech.pages.dev/track-order",
-  "پرداخت":"در حال حاضر صفحه پرداخت فروشگاه در حالت آزمایشی است و پرداخت واقعی هنوز فعال نشده است.",
-  "ارسال":"برای اطلاع از شرایط ارسال و زمان تحویل سفارش، با پشتیبانی فروشگاه تماس بگیرید.",
-  "تماس":"شماره پشتیبانی:\n0916-570-2975\nواتساپ:\nhttps://wa.me/989165702975"
- };
+function getProductsForChat(){
+ if(!Array.isArray(products)||products.length===0){
+  return "هنوز محصولی برای نمایش دریافت نشده است. چند لحظه دیگر دوباره امتحان کنید.";
+ }
 
+ const available=products.filter(p=>Number(p.stock||0)>0);
+ const list=available.length?available:products;
+ return list.slice(0,10).map((p,index)=>{
+  const stock=Number(p.stock||0);
+  return `${index+1}) ${p.name}\nقیمت: ${formatPrice(p.price)}\nوضعیت: ${stock>0?`موجود (${stock.toLocaleString("fa-IR")} عدد)`:"ناموجود"}`;
+ }).join("\n\n") + (list.length>10?"\n\nبرای دیدن همه محصولات به بخش محصولات سایت مراجعه کنید.":"");
+}
+
+function findProductForChat(query){
+ const normalized=query.replace(/[؟?!،,.]/g," ").replace(/\s+/g," ").trim().toLowerCase();
+ if(!normalized)return null;
+ return products.find(p=>{
+  const name=String(p.name||"").toLowerCase();
+  return name && (normalized.includes(name)||name.split(/\s+/).some(word=>word.length>2&&normalized.includes(word)));
+ });
+}
+
+function chatReply(topic){
  addChatMessage(topic,"user");
- addChatMessage(answers[topic]||"لطفاً سؤال خود را واضح‌تر بنویسید.","bot");
+ let answer="";
+
+ if(topic==="محصولات"||topic==="قیمت"){
+  answer=getProductsForChat();
+ }else{
+  const answers={
+   "خرید":"برای خرید، محصول موردنظر را به سبد خرید اضافه کنید، سپس سبد را باز کرده و گزینه ثبت سفارش را انتخاب کنید.",
+   "پیگیری سفارش":"برای پیگیری سفارش خود از لینک زیر استفاده کنید:\nhttps://zino-tech.pages.dev/track-order",
+   "پرداخت":"در حال حاضر صفحه پرداخت فروشگاه آزمایشی است و پرداخت واقعی هنوز فعال نشده است.",
+   "ارسال":"برای اطلاع از شرایط ارسال و زمان تحویل سفارش، با پشتیبانی فروشگاه تماس بگیرید.",
+   "تماس":"شماره پشتیبانی:\n0916-570-2975\nواتساپ:\nhttps://wa.me/989165702975"
+  };
+  answer=answers[topic]||"لطفاً سؤال خود را واضح‌تر بنویسید.";
+ }
+ addChatMessage(answer,"bot");
 }
 
 function sendChat(){
  const input=document.getElementById("chatInput");
  const message=input.value.trim();
-
  if(!message)return;
 
  addChatMessage(message,"user");
  input.value="";
-
  const q=message.replace(/\s+/g," ").toLowerCase();
+ let answer="متوجه سؤال شما نشدم. نام محصول یا یکی از گزینه‌های بالا را وارد کنید؛ برای راهنمایی بیشتر با پشتیبانی تماس بگیرید.";
 
- let answer="متوجه سؤال شما نشدم. لطفاً از گزینه‌های بالا استفاده کنید یا با پشتیبانی تماس بگیرید.";
-
- if(q.includes("سفارش")||q.includes("پیگیری")){
-  answer="برای پیگیری سفارش از این لینک استفاده کنید:\nhttps://zino-tech.pages.dev/track-order";
+ const matchedProduct=findProductForChat(q);
+ if(matchedProduct){
+  const stock=Number(matchedProduct.stock||0);
+  answer=`${matchedProduct.name}\nقیمت: ${formatPrice(matchedProduct.price)}\nوضعیت موجودی: ${stock>0?`موجود (${stock.toLocaleString("fa-IR")} عدد)`:"در حال حاضر ناموجود"}`;
+  if(matchedProduct.description)answer+=`\nتوضیحات: ${matchedProduct.description}`;
  }
- else if(q.includes("قیمت")||q.includes("چند")){
-  answer="قیمت محصولات در صفحه محصولات فروشگاه درج شده است.";
+ else if(q.includes("محصول")||q.includes("لیست")||q.includes("چه دارید")||q.includes("چی دارید")){
+  answer=getProductsForChat();
+ }
+ else if(q.includes("قیمت")||q.includes("ارزان")||q.includes("گران")){
+  answer="قیمت‌های ثبت‌شده در فروشگاه:\n\n"+getProductsForChat();
+ }
+ else if(q.includes("موجود")||q.includes("موجودی")){
+  const available=products.filter(p=>Number(p.stock||0)>0);
+  answer=available.length
+   ?"محصولات موجود:\n\n"+available.slice(0,10).map(p=>`${p.name} — ${formatPrice(p.price)} (موجودی: ${Number(p.stock).toLocaleString("fa-IR")})`).join("\n")
+   :"در حال حاضر محصولی با موجودی بیشتر از صفر ثبت نشده است.";
+ }
+ else if(q.includes("سفارش")||q.includes("پیگیری")){
+  answer="برای پیگیری سفارش از این لینک استفاده کنید:\nhttps://zino-tech.pages.dev/track-order";
  }
  else if(q.includes("خرید")||q.includes("سبد")){
   answer="محصول را به سبد خرید اضافه کنید و سپس اطلاعات تحویل را وارد و سفارش را ثبت کنید.";
@@ -671,18 +709,13 @@ function sendChat(){
   answer="برای اطلاع از شرایط ارسال با پشتیبانی فروشگاه تماس بگیرید.";
  }
  else if(q.includes("سلام")){
-  answer="سلام! خوش آمدید 🌹 چطور می‌توانم کمکتان کنم؟";
+  answer="سلام! خوش آمدید 🌹 نام محصول یا سؤال خود را بنویسید تا راهنمایی‌تان کنم.";
  }
  else if(q.includes("تماس")||q.includes("تلفن")||q.includes("واتساپ")){
   answer="شماره تماس: 0916-570-2975\nواتساپ: https://wa.me/989165702975";
  }
- else if(q.includes("محصول")){
-  answer="برای مشاهده محصولات به بخش محصولات فروشگاه مراجعه کنید.";
- }
 
- setTimeout(()=>{
-  addChatMessage(answer,"bot");
- },300);
+ setTimeout(()=>addChatMessage(answer,"bot"),250);
 }
 
 
