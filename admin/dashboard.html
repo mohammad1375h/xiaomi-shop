@@ -52,6 +52,18 @@ textarea{grid-column:1/-1;min-height:85px;resize:vertical}
 .status-cancelled{color:#b42318}
 .order-message{font-size:12px;margin-top:8px;color:#16834a;min-height:18px}
 
+.payment-status{
+ display:inline-block;
+ padding:6px 12px;
+ border-radius:7px;
+ font-size:12px;
+ font-weight:bold;
+}
+.payment-paid{background:#e5f7ec;color:#16834a}
+.payment-unpaid{background:#fff3dc;color:#9a6100}
+.payment-failed{background:#fdeaea;color:#b42318}
+.payment-unknown{background:#eee;color:#555}
+
 @media(max-width:600px){
  .form-grid{grid-template-columns:1fr}
  .product{grid-template-columns:65px 1fr}
@@ -72,7 +84,6 @@ textarea{grid-column:1/-1;min-height:85px;resize:vertical}
 
 <main class="container">
 
-<!-- بخش افزودن و ویرایش محصول -->
 <section class="panel">
   <h2 id="formTitle">افزودن محصول جدید</h2>
 
@@ -96,7 +107,6 @@ textarea{grid-column:1/-1;min-height:85px;resize:vertical}
   <div class="message" id="formMessage"></div>
 </section>
 
-<!-- فهرست محصولات -->
 <section class="panel">
   <h2>محصولات فروشگاه</h2>
   <div id="products">
@@ -104,7 +114,6 @@ textarea{grid-column:1/-1;min-height:85px;resize:vertical}
   </div>
 </section>
 
-<!-- بخش سفارش‌های مشتریان -->
 <section class="panel">
   <div class="section-heading">
     <h2>سفارش‌های مشتریان</h2>
@@ -348,7 +357,7 @@ function parseItems(items) {
   return [];
 }
 
-// نام محصول را از فهرست محصولات پیدا می‌کند
+// نام محصول
 function getOrderItemName(item) {
   if (item.name) return item.name;
   if (item.product_name) return item.product_name;
@@ -372,6 +381,28 @@ function getStatusText(status) {
   return statuses[status] || "نامشخص";
 }
 
+// ترجمه وضعیت پرداخت
+function getPaymentText(status) {
+  const payments = {
+    paid:"پرداخت‌شده",
+    unpaid:"پرداخت‌نشده",
+    failed:"پرداخت ناموفق"
+  };
+
+  return payments[status] || "نامشخص";
+}
+
+// کلاس وضعیت پرداخت
+function getPaymentClass(status) {
+  const classes = {
+    paid:"payment-paid",
+    unpaid:"payment-unpaid",
+    failed:"payment-failed"
+  };
+
+  return classes[status] || "payment-unknown";
+}
+
 // نمایش سفارش‌ها
 function renderOrders() {
   if (!orders.length) {
@@ -383,6 +414,7 @@ function renderOrders() {
   $("orders").innerHTML = orders.map(order => {
     const items = parseItems(order.items);
     const status = order.status || "pending";
+    const payment = order.payment_status || "unpaid";
 
     const itemsHTML = items.length
       ? items.map(item => `
@@ -417,6 +449,13 @@ function renderOrders() {
 
         <p class="order-total">
           مبلغ کل: ${Number(order.total_price || 0).toLocaleString("fa-IR")} تومان
+        </p>
+
+        <p>
+          <strong>وضعیت پرداخت:</strong>
+          <span class="payment-status ${getPaymentClass(payment)}">
+            ${escapeHTML(getPaymentText(payment))}
+          </span>
         </p>
 
         <p>
@@ -517,8 +556,10 @@ $("orders").addEventListener("change", async event => {
   }
 });
 
-// به‌روزرسانی دستی سفارش‌ها
-$("refreshOrdersBtn").addEventListener("click", loadOrders);
+// به‌روزرسانی سفارش‌ها
+$("refreshOrdersBtn").addEventListener("click", async () => {
+  await loadOrders();
+});
 
 // خروج از مدیریت
 $("logoutBtn").addEventListener("click", async () => {
